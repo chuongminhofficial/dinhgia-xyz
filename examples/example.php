@@ -2,28 +2,27 @@
 
 declare(strict_types=1);
 
-// Example: Call Dinhgia.xyz REST API using PHP 8+ cURL
+// Example: Analyze VIP SIM, Check Quota Bucket & Query Exchange Rate via PHP 8+ cURL
 $apiKey = getenv('DINHGIA_API_KEY') ?: 'mvk_live_YOUR_API_KEY';
 
-$ch = curl_init('https://dinhgia.xyz/api/valuate');
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST           => true,
-    CURLOPT_TIMEOUT        => 15,
-    CURLOPT_HTTPHEADER     => [
-        'Content-Type: application/json',
-        'X-API-Key: ' . $apiKey,
-    ],
-    CURLOPT_POSTFIELDS     => json_encode([
-        'target' => '0988688888',
-        'use_ai' => true,
-    ], JSON_UNESCAPED_UNICODE),
-]);
+function apiGet(string $url, string $apiKey): array
+{
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => ['X-API-Key: ' . $apiKey],
+    ]);
+    $raw = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
-$response = curl_exec($ch);
-$status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+    return ['status' => $status, 'body' => json_decode((string) $raw, true) ?: []];
+}
 
-$data = json_decode((string) $response, true);
-echo "HTTP {$status}\n";
-print_r($data['data']['prices'] ?? $data);
+$sim = apiGet('https://dinhgia.xyz/api/sim-analyze?phone=0988688888&commitment_type=prepaid', $apiKey);
+$quota = apiGet('https://dinhgia.xyz/api/quota', $apiKey);
+
+echo "SIM HTTP {$sim['status']}\n";
+print_r($sim['body']['data']['prices'] ?? $sim['body']);
+print_r($quota['body']['api_quota'] ?? $quota['body']);

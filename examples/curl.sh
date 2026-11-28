@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
-# Example: Domain & SIM Valuation via Dinhgia.xyz REST API
+# Example: Domain, Subdomain, SIM, TLD Matrix, Quota & FX via Dinhgia.xyz REST API
 
 API_KEY="${DINHGIA_API_KEY:-mvk_live_YOUR_API_KEY}"
 
-# 1. Domain appraisal (GET)
+# 1. Comprehensive Domain / Subdomain Valuation (GET)
 curl -sS "https://dinhgia.xyz/api/valuate?target=taichinh.vn" \
   -H "X-API-Key: ${API_KEY}"
 
-# 2. VIP SIM appraisal with AI insight (POST)
-curl -sS -X POST "https://dinhgia.xyz/api/valuate" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: ${API_KEY}" \
-  -d '{"target":"0988688888","use_ai":true}'
+# 2. VIP SIM Appraisal with Feng Shui & AI Insight (GET)
+curl -sS "https://dinhgia.xyz/api/sim-analyze?phone=0988688888&commitment_type=prepaid" \
+  -H "X-API-Key: ${API_KEY}"
+
+# 3. Technical Domain Inspection (WHOIS/RDAP, DNS, SSL/CT, Wayback, 12 TLD Matrix)
+curl -sS "https://dinhgia.xyz/api/inspect-domain?domain=taichinh.vn" \
+  -H "X-API-Key: ${API_KEY}"
+
+# 4. Check Separated Web vs API Quota (or Unlimited status)
+curl -sS "https://dinhgia.xyz/api/quota" \
+  -H "X-API-Key: ${API_KEY}"
+
+# 5. Live Multi-Currency Conversion (Public)
+curl -sS "https://dinhgia.xyz/api/exchange?amount=1490000&from=VND&to=USD"

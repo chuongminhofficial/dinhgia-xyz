@@ -1,10 +1,10 @@
 # Tài liệu Tích hợp REST API — Dinhgia.xyz (Mavalu)
 
-Tài liệu hướng dẫn nhà phát triển, sàn giao dịch tên miền và đại lý SIM số đẹp tích hợp trực tiếp dịch vụ kiểm định & định giá của **Dinhgia.xyz** (`https://dinhgia.xyz`) vào hệ thống của mình.
+Tài liệu hướng dẫn nhà phát triển, sàn giao dịch tên miền và đại lý SIM số đẹp tích hợp trực tiếp hệ sinh thái kiểm định & định giá của **Dinhgia.xyz** (`https://dinhgia.xyz`) vào hệ thống của mình.
 
 ## 1. Xác thực (`Authentication`)
 
-Mọi yêu cầu API trả phí hoặc theo hạn mức tài khoản đều xác thực bằng khóa API cá nhân tạo tại [`https://dinhgia.xyz/dashboard`](https://dinhgia.xyz/dashboard):
+Mọi yêu cầu API theo hạn mức gói cước đều xác thực bằng khóa API cá nhân tạo tại [`https://dinhgia.xyz/dashboard`](https://dinhgia.xyz/dashboard):
 
 ```http
 X-API-Key: mvk_live_YOUR_SECRET_KEY
@@ -16,23 +16,29 @@ Hoặc sử dụng chuẩn Bearer header:
 Authorization: Bearer mvk_live_YOUR_SECRET_KEY
 ```
 
-> Khuyến nghị cấu hình **Allowed Origins / IP** cho từng khóa API và bật tính năng xoay khóa định kỳ trên Dashboard.
+> Khuyến nghị cấu hình **Allowed Origins / IP** cho từng khóa API và bật tính năng xoay khóa định kỳ trên Dashboard. Hạn mức gọi qua `X-API-Key` được tính **tách biệt hoàn toàn** với hạn mức kiểm định trực tiếp trên Web (`CMSSO session`).
 
 ---
 
-## 2. Danh sách Endpoint Công khai
+## 2. Danh sách Endpoint Công khai & Developer API
 
 | Method | Endpoint | Mô tả | Xác thực |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/valuate?target=<asset>` | Kiểm định & định giá nhanh 1 tên miền, subdomain hoặc số SIM | `X-API-Key` |
-| `POST` | `/api/valuate` | Kiểm định chi tiết với tùy chọn `use_ai`, `specs` | `X-API-Key` |
-| `GET` | `/api/exchange` | Bảng tỷ giá quy đổi thời gian thực 18 đơn vị tiền tệ (`base=VND`) | Public |
+| `POST` | `/api/valuate` | Kiểm định chi tiết kèm AI insight (`use_ai`) và thông số (`specs`) | `X-API-Key` |
+| `POST` | `/api/portal/valuate/batch` | Định giá đồng thời nhiều tài sản trong 1 request (hỗ trợ gói **Unlimited Batch**) | `X-API-Key` |
+| `GET` | `/api/inspect-domain?domain=<host>` | Quét kỹ thuật WHOIS/RDAP, DNS (`A`/`NS`/`MX`), SSL/CT Logs, Wayback & ma trận 12 TLD | `X-API-Key` |
+| `GET` | `/api/domain-tlds?domain=<keyword>` | Kiểm tra nhanh độ phủ đăng ký trên 12 đuôi TLD phổ biến | `X-API-Key` |
+| `GET` | `/api/sim-analyze?phone=<digits>` | Phân tích nhà mạng, đầu số cổ, thế số VIP, Ngũ Hành, Kinh Dịch & 3 mức giá SIM | `X-API-Key` |
+| `GET` | `/api/comparables?category=domain\|sim` | Truy vấn danh sách giao dịch tham chiếu thực tế tương đồng | Public |
+| `GET` | `/api/quota` | Kiểm tra tách biệt hạn mức Web Session, API Key và trạng thái `is_unlimited` | `X-API-Key` / Session |
+| `GET` | `/api/exchange` | Bảng tỷ giá 18 tiền tệ (`?amount=&from=VND&to=USD` để quy đổi trực tiếp) | Public |
 
 ---
 
-## 3. Ví dụ Yêu cầu & Phản hồi (`POST /api/valuate`)
+## 3. Ví dụ Yêu cầu & Phản hồi
 
-### Request
+### A. Định giá Toàn diện (`POST /api/valuate`)
 
 ```http
 POST https://dinhgia.xyz/api/valuate
@@ -44,8 +50,6 @@ X-API-Key: mvk_live_YOUR_SECRET_KEY
   "use_ai": true
 }
 ```
-
-### Response (`200 OK`)
 
 ```json
 {
@@ -67,17 +71,70 @@ X-API-Key: mvk_live_YOUR_SECRET_KEY
 }
 ```
 
+### B. Quét Kỹ thuật Tên miền (`GET /api/inspect-domain?domain=taichinh.vn`)
+
+Trả về hồ sơ `dossier` (ngày tạo, ngày hết hạn, nhà đăng ký, DNS `A`/`NS`/`MX`, lịch sử lưu trữ, độ phủ TLD) kèm object `quota` hiện tại.
+
+### C. Phân tích & Định giá SIM Chuyên sâu (`GET /api/sim-analyze?phone=0988688888&commitment_type=prepaid`)
+
+Tham số `commitment_type` nhận: `prepaid` (trả trước chính chủ), `postpaid_clean` (trả sau sạch) hoặc `postpaid_locked` (vướng cam kết). Trả về chi tiết đầu số, thế số VIP, Ngũ Hành, Tổng nút, Quẻ Kinh Dịch, giao dịch tương đồng và nhận định AI.
+
+### D. Định giá Hàng loạt (`POST /api/portal/valuate/batch`)
+
+```http
+POST https://dinhgia.xyz/api/portal/valuate/batch
+Content-Type: application/json
+X-API-Key: mvk_live_YOUR_SECRET_KEY
+
+{
+  "targets": ["taichinh.vn", "oauth2.chuongminh.com", "0988688888"]
+}
+```
+
+- Giới hạn số phần tử mỗi request phụ thuộc gói cước (`3`, `10`, `25` hoặc **Unlimited Batch** ở gói `unlimited` với biên an toàn tối đa mỗi batch HTTP).
+
+### E. Kiểm tra Trạng thái Hạn mức (`GET /api/quota`)
+
+```json
+{
+  "ok": true,
+  "auth_type": "api_key",
+  "quota": {
+    "used": 14,
+    "limit": -1,
+    "remaining": -1,
+    "is_unlimited": true,
+    "period": "month",
+    "auth_mode": "api_key"
+  },
+  "web_quota": {
+    "used": 2,
+    "limit": -1,
+    "remaining": -1,
+    "is_unlimited": true,
+    "period": "month",
+    "auth_mode": "sso_session"
+  }
+}
+```
+
+### F. Quy đổi Ngoại tệ Thời gian thực (`GET /api/exchange?amount=2540000&from=VND&to=USD`)
+
+Trả về ma trận tỷ giá 18 tiền tệ (`rates`) kèm object `conversion` chứa `amount_vnd` và `converted` nếu có tham số `amount`.
+
 ---
 
 ## 4. Header Theo dõi Hạn mức (`Rate Limiting`)
 
-Mọi phản hồi API đều trả về bộ header tiêu chuẩn giúp hệ thống của bạn chủ động điều tiết lưu lượng:
+Mọi phản hồi từ API đều đi kèm bộ HTTP headers chuẩn giúp client tự điều tiết tốc độ hoặc nhận biết gói Unlimited:
 
-| Header | Ý nghĩa |
+| Header | Giá trị / Ý nghĩa |
 | :--- | :--- |
-| `X-RateLimit-Limit` | Tổng hạn mức request trong chu kỳ hiện tại |
-| `X-RateLimit-Remaining` | Số lượt request còn lại |
-| `X-Quota-Period` | Chu kỳ làm mới (`day`, `week` hoặc `month`) |
+| `X-RateLimit-Limit` | Tổng hạn mức request trong chu kỳ, hoặc **`unlimited`** đối với gói Không giới hạn |
+| `X-RateLimit-Remaining` | Số lượt request còn lại, hoặc **`unlimited`** đối với gói Không giới hạn |
+| `X-RateLimit-Reset` | Số giây còn lại trước khi chu kỳ hạn mức tự động làm mới |
+| `X-Quota-Period` | Chu kỳ làm mới hiện tại (`day`, `week` hoặc `month`) |
+| `X-Quota-Bucket` | Tên bộ đếm đang áp dụng (`guest`, `sso_session`, `api_key`, hoặc `admin`) |
 
 ---
 
@@ -85,7 +142,7 @@ Mọi phản hồi API đều trả về bộ header tiêu chuẩn giúp hệ th
 
 | HTTP Status | Nguyên nhân | Hướng xử lý |
 | :--- | :--- | :--- |
-| `400` / `422` | Chuỗi tên miền hoặc số SIM không đúng định dạng | Kiểm tra lại tham số `target` |
-| `401` / `403` | API Key sai, đã bị thu hồi hoặc sai `Allowed Origins` | Tạo/kiểm tra lại khóa tại Dashboard |
-| `429` | Vượt quá hạn mức request trong chu kỳ | Chờ chu kỳ kế tiếp hoặc nâng cấp gói tại `/developers` |
-| `5xx` | Lỗi tạm thời khi truy vấn sổ đăng ký gốc | Tự động thử lại theo cơ chế exponential backoff |
+| `400` / `422` | Tên miền, subdomain hoặc số SIM không hợp lệ | Kiểm tra lại tham số `target` / `domain` / `phone` |
+| `401` / `403` | API Key không hợp lệ, bị thu hồi hoặc sai `Allowed Origins / IP` | Kiểm tra hoặc tạo khóa mới tại `/dashboard` |
+| `429` | Vượt quá hạn mức cho phép (`guest`, `web` hoặc `api_key`) | Chờ `X-RateLimit-Reset` giây hoặc nâng cấp gói (lên tới `unlimited`) tại `/developers` |
+| `5xx` | Lỗi tạm thời khi truy vấn sổ đăng ký WHOIS/RDAP gốc | Thử lại theo cơ chế exponential backoff |
