@@ -11,6 +11,10 @@ import (
 )
 
 func main() {
+	apiBase := os.Getenv("DINHGIA_API_BASE")
+	if apiBase == "" {
+		apiBase = "https://api.l.lc/dinhgia/api/v1"
+	}
 	apiKey := os.Getenv("DINHGIA_API_KEY")
 	if apiKey == "" {
 		apiKey = "mvk_live_YOUR_API_KEY"
@@ -18,12 +22,12 @@ func main() {
 
 	client := &http.Client{Timeout: 15 * time.Second}
 
-	// 1. Valuate target domain / subdomain / SIM with AI insight
+	// 1. Valuate target domain / subdomain / SIM / plate with AI broker insight
 	body, _ := json.Marshal(map[string]any{
 		"target": "taichinh.vn",
 		"use_ai": true,
 	})
-	req, _ := http.NewRequest(http.MethodPost, "https://dinhgia.xyz/api/valuate", bytes.NewReader(body))
+	req, _ := http.NewRequest(http.MethodPost, apiBase+"/valuate", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-API-Key", apiKey)
 
@@ -42,8 +46,8 @@ func main() {
 		string(raw),
 	)
 
-	// 2. Quick technical WHOIS/DNS/12-TLD inspection
-	inspReq, _ := http.NewRequest(http.MethodGet, "https://dinhgia.xyz/api/inspect-domain?domain=taichinh.vn", nil)
+	// 2. Quick technical WHOIS/DNS/SSL inspection
+	inspReq, _ := http.NewRequest(http.MethodGet, apiBase+"/inspect/domain?domain=cloud.fpt.vn", nil)
 	inspReq.Header.Set("X-API-Key", apiKey)
 	if inspResp, err := client.Do(inspReq); err == nil {
 		defer inspResp.Body.Close()

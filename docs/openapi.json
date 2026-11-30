@@ -1,0 +1,233 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dinhgia.xyz Unified Go Valuation API",
+    "version": "9.0.0",
+    "description": "Public OpenAPI specification for Domain, Subdomain, VIP SIM, and Auction License Plate valuation on https://api.l.lc/dinhgia.",
+    "contact": {
+      "name": "Chuong Minh Studio",
+      "url": "https://dinhgia.xyz/developers",
+      "email": "support@dinhgia.xyz"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.l.lc/dinhgia",
+      "description": "Primary High-Concurrency Go API Gateway (Pooled Redis L1/L2)"
+    },
+    {
+      "url": "https://dinhgia.xyz",
+      "description": "Web Origin Proxy"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    { "ApiKeyAuth": [] },
+    { "BearerAuth": [] }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Gateway Health & Cache Status",
+        "security": [],
+        "responses": {
+          "200": { "description": "Healthy gateway status" }
+        }
+      }
+    },
+    "/api/v1/developer/valuate": {
+      "get": {
+        "summary": "Quick Single-Asset Valuation (Domain, Subdomain, SIM, Plate)",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "example": "taichinh.vn" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Valuation certificate payload" }
+        }
+      }
+    },
+    "/api/v1/valuate": {
+      "post": {
+        "summary": "Comprehensive Valuation with Optional AI Broker Strategy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["target"],
+                "properties": {
+                  "target": { "type": "string", "example": "cloud.fpt.vn" },
+                  "use_ai": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Full 3-tier prices, 5-model benchmarks, scorecard, and AI insight" }
+        }
+      }
+    },
+    "/api/v1/valuate/batch": {
+      "post": {
+        "summary": "Parallel Multi-Asset Batch Valuation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["targets"],
+                "properties": {
+                  "targets": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "example": ["taichinh.vn", "0988688888", "30K-888.88"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Array of valuation results" }
+        }
+      }
+    },
+    "/api/v1/inspect/domain": {
+      "get": {
+        "summary": "Live WHOIS/RDAP, DNS, SSL/CT Logs & Wayback Inspection",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "example": "taichinh.vn" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Technical domain registry dossier" }
+        }
+      }
+    },
+    "/api/v1/domain/tlds": {
+      "get": {
+        "summary": "12-Extension Cross-TLD Registration Saturation Check",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "example": "taichinh" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Cross-TLD availability matrix" }
+        }
+      }
+    },
+    "/api/v1/sim/analyze": {
+      "get": {
+        "summary": "Vietnamese 10-Digit SIM Pattern, Five Elements & 64 I-Ching Hexagrams",
+        "parameters": [
+          {
+            "name": "phone",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "example": "0988688888" }
+          },
+          {
+            "name": "commitment_type",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["prepaid", "postpaid_clean", "postpaid_locked"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "SIM valuation and feng-shui breakdown" }
+        }
+      }
+    },
+    "/api/v1/plate/analyze": {
+      "get": {
+        "summary": "Vietnamese Auction Vehicle License Plate Valuation",
+        "parameters": [
+          {
+            "name": "plate",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "example": "30K-888.88" }
+          },
+          {
+            "name": "vehicle_type",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["auto", "car", "motorbike"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "License plate auction floor & market valuation" }
+        }
+      }
+    },
+    "/api/v1/comparables": {
+      "get": {
+        "summary": "Verified Market Comparable Transactions",
+        "security": [],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["domain", "sim", "plate"] }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "List of comparable market sales" }
+        }
+      }
+    },
+    "/api/v1/me/quota": {
+      "get": {
+        "summary": "Separated Web Session & Developer API Quota Status",
+        "responses": {
+          "200": { "description": "Current bucket usage, reset countdown, and unlimited flags" }
+        }
+      }
+    },
+    "/api/v1/exchange/rates": {
+      "get": {
+        "summary": "Live 18-Currency & Gold/BTC Conversion Matrix",
+        "security": [],
+        "parameters": [
+          { "name": "amount", "in": "query", "schema": { "type": "number", "example": 1490000 } },
+          { "name": "from", "in": "query", "schema": { "type": "string", "example": "VND" } },
+          { "name": "to", "in": "query", "schema": { "type": "string", "example": "USD" } }
+        ],
+        "responses": {
+          "200": { "description": "Live exchange rates and converted value" }
+        }
+      }
+    }
+  }
+}
