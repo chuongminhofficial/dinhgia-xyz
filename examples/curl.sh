@@ -11,13 +11,17 @@ curl -sS "https://dinhgia.xyz/api/valuate?target=taichinh.vn" \
 curl -sS "https://dinhgia.xyz/api/sim-analyze?phone=0988688888&commitment_type=prepaid" \
   -H "X-API-Key: ${API_KEY}"
 
-# 3. Technical Domain Inspection (WHOIS/RDAP, DNS, SSL/CT, Wayback, 12 TLD Matrix)
+# 3. Vietnamese Auction License Plate Valuation (GET)
+curl -sS "https://dinhgia.xyz/api/plate-analyze?plate=30K-888.88" \
+  -H "X-API-Key: ${API_KEY}"
+
+# 4. Technical Domain Inspection (WHOIS/RDAP, DNS, SSL/CT, Wayback, TLD Matrix)
 curl -sS "https://dinhgia.xyz/api/inspect-domain?domain=taichinh.vn" \
   -H "X-API-Key: ${API_KEY}"
 
-# 4. Check Separated Web vs API Quota (or Unlimited status)
+# 5. Check Separated Web vs API Quota (or Unlimited status)
 curl -sS "https://dinhgia.xyz/api/quota" \
   -H "X-API-Key: ${API_KEY}"
 
-# 5. Live Multi-Currency Conversion (Public)
+# 6. Live Multi-Currency Conversion (Public)
 curl -sS "https://dinhgia.xyz/api/exchange?amount=1490000&from=VND&to=USD"

@@ -24,13 +24,14 @@ Authorization: Bearer mvk_live_YOUR_SECRET_KEY
 
 | Method | Endpoint | Mô tả | Xác thực |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/valuate?target=<asset>` | Kiểm định & định giá nhanh 1 tên miền, subdomain hoặc số SIM | `X-API-Key` |
+| `GET` | `/api/valuate?target=<asset>` | Kiểm định & định giá nhanh 1 tên miền, subdomain, số SIM hoặc biển số xe | `X-API-Key` |
 | `POST` | `/api/valuate` | Kiểm định chi tiết kèm AI insight (`use_ai`) và thông số (`specs`) | `X-API-Key` |
-| `POST` | `/api/portal/valuate/batch` | Định giá đồng thời nhiều tài sản trong 1 request (hỗ trợ gói **Unlimited Batch**) | `X-API-Key` |
-| `GET` | `/api/inspect-domain?domain=<host>` | Quét kỹ thuật WHOIS/RDAP, DNS (`A`/`NS`/`MX`), SSL/CT Logs, Wayback & ma trận 12 TLD | `X-API-Key` |
-| `GET` | `/api/domain-tlds?domain=<keyword>` | Kiểm tra nhanh độ phủ đăng ký trên 12 đuôi TLD phổ biến | `X-API-Key` |
-| `GET` | `/api/sim-analyze?phone=<digits>` | Phân tích nhà mạng, đầu số cổ, thế số VIP, Ngũ Hành, Kinh Dịch & 3 mức giá SIM | `X-API-Key` |
-| `GET` | `/api/comparables?category=domain\|sim` | Truy vấn danh sách giao dịch tham chiếu thực tế tương đồng | Public |
+| `POST` | `/api/portal?route=valuate/batch` | Định giá đồng thời nhiều tài sản trong 1 request (hỗ trợ gói **Unlimited Batch**) | `X-API-Key` / Session |
+| `GET` | `/api/inspect-domain?domain=<host>` | Quét kỹ thuật WHOIS/RDAP, DNS (`A`/`NS`/`MX`), SSL/CT Logs, Wayback & ma trận TLD | `X-API-Key` |
+| `GET` | `/api/domain-tlds?domain=<keyword>` | Kiểm tra nhanh độ phủ đăng ký trên các đuôi TLD phổ biến | `X-API-Key` |
+| `GET` | `/api/sim-analyze?phone=<digits>` | Phân tích nhà mạng, đầu 4 số, thế số VIP, Ngũ Hành, 64 Quẻ Kinh Dịch & 3 mức giá SIM | `X-API-Key` |
+| `GET` | `/api/plate-analyze?plate=<code>` | Phân tích mã tỉnh, loại xe (`car`/`motorbike`), thế biển số, 64 Quẻ Kinh Dịch & 3 mức giá đấu giá | `X-API-Key` |
+| `GET` | `/api/comparables?category=domain\|sim\|plate` | Truy vấn danh sách giao dịch tham chiếu thực tế tương đồng | Public |
 | `GET` | `/api/quota` | Kiểm tra tách biệt hạn mức Web Session, API Key và trạng thái `is_unlimited` | `X-API-Key` / Session |
 | `GET` | `/api/exchange` | Bảng tỷ giá 18 tiền tệ (`?amount=&from=VND&to=USD` để quy đổi trực tiếp) | Public |
 
@@ -77,7 +78,11 @@ Trả về hồ sơ `dossier` (ngày tạo, ngày hết hạn, nhà đăng ký, 
 
 ### C. Phân tích & Định giá SIM Chuyên sâu (`GET /api/sim-analyze?phone=0988688888&commitment_type=prepaid`)
 
-Tham số `commitment_type` nhận: `prepaid` (trả trước chính chủ), `postpaid_clean` (trả sau sạch) hoặc `postpaid_locked` (vướng cam kết). Trả về chi tiết đầu số, thế số VIP, Ngũ Hành, Tổng nút, Quẻ Kinh Dịch, giao dịch tương đồng và nhận định AI.
+Tham số `commitment_type` nhận: `prepaid` (trả trước chính chủ), `postpaid_clean` (trả sau sạch) hoặc `postpaid_locked` (vướng cam kết). Trả về chi tiết đầu 4 số, thế số VIP, Ngũ Hành, Tổng nút, 64 Quẻ Kinh Dịch, giao dịch tương đồng và nhận định AI.
+
+### C2. Phân tích & Định giá Biển số Xe Đấu giá (`GET /api/plate-analyze?plate=30K-888.88`)
+
+Tham số tùy chọn `vehicle_type` nhận `auto` (mặc định tự nhận diện theo seri chữ cái), `car` (ô tô) hoặc `motorbike` (xe máy). Trả về mã vùng cấp biển, phân hạng kinh tế vùng (`S+`, `A`, `B`, `C`), sàn khởi điểm luật định, thế số 5 chữ số cuối, 64 Quẻ Kinh Dịch, 3 ngưỡng giá tham khảo và các phiên trúng đấu giá tương đồng.
 
 ### D. Định giá Hàng loạt (`POST /api/portal/valuate/batch`)
 
